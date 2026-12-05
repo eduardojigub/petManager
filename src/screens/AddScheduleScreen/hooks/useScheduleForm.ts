@@ -7,17 +7,13 @@ import { DogProfileContext } from '../../../context/DogProfileContext';
 import { LanguageContext } from '../../../context/LanguageContext';
 import { parseTimeString } from '../../../utils/timeFormatting';
 import { scheduleReminder, cancelNotification } from '../../../utils/notificationHelper';
+import {
+  SCHEDULE_REMINDER_OPTIONS,
+  buildScheduleReminderContent,
+  scheduleTriggerFromDate,
+} from '../../../utils/reminderPlan';
 
-const REMINDER_OPTION_KEYS = [
-  { key: 'add.atTime', minutes: 0 },
-  { key: 'add.15min', minutes: 15 },
-  { key: 'add.1hour', minutes: 60 },
-  { key: 'add.3hours', minutes: 180 },
-  { key: 'add.1day', minutes: 1440 },
-  { key: 'add.3days', minutes: 4320 },
-];
-
-export { REMINDER_OPTION_KEYS };
+export { SCHEDULE_REMINDER_OPTIONS as REMINDER_OPTION_KEYS };
 
 export function useScheduleForm(schedule: any, isEditMode: boolean) {
   const { selectedDog } = useContext(DogProfileContext);
@@ -75,17 +71,9 @@ export function useScheduleForm(schedule: any, isEditMode: boolean) {
 
       // Schedule notification after Firestore save succeeds (uses helper with correct trigger + global toggle check)
       if (reminder) {
-        const notifyAt = new Date(selectedDateTime.getTime() - reminderMinutes * 60 * 1000);
-        const reminderLabel = REMINDER_OPTION_KEYS.find((o) => o.minutes === reminderMinutes);
-        const reminderText = reminderLabel ? t(reminderLabel.key) : '';
-        const bodyText = reminderMinutes === 0
-          ? `${t('add.atTime')}: ${description}`
-          : `${description} - ${reminderText}`;
-
         const notificationId = await scheduleReminder({
-          title: `${type} ${t('add.reminder')}`,
-          body: bodyText,
-          triggerDate: notifyAt,
+          ...buildScheduleReminderContent(t, { type, description, reminderMinutes }),
+          triggerDate: scheduleTriggerFromDate(selectedDateTime, reminderMinutes),
         });
 
         if (notificationId) {

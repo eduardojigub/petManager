@@ -18,13 +18,33 @@ interface ScheduleReminderConfig {
   triggerDate: Date;
 }
 
+const SCHEDULE_BUFFER_MS = 60_000;
+
+export function isSchedulableTrigger(triggerDate: Date, now = Date.now()): boolean {
+  return triggerDate.getTime() > now + SCHEDULE_BUFFER_MS;
+}
+
+export async function hasNotificationPermission(): Promise<boolean> {
+  const current = await Notifications.getPermissionsAsync();
+  return current.status === 'granted';
+}
+
+export async function requestNotificationAccess(): Promise<boolean> {
+  const current = await Notifications.getPermissionsAsync();
+  if (current.status === 'granted') return true;
+  if (!current.canAskAgain) return false;
+
+  const asked = await Notifications.requestPermissionsAsync();
+  return asked.status === 'granted';
+}
+
 export async function scheduleReminder(
   config: ScheduleReminderConfig,
 ): Promise<string | null> {
   const enabled = await isNotificationsEnabled();
   if (!enabled) return null;
 
-  if (config.triggerDate.getTime() <= Date.now() + 60000) return null;
+  if (!isSchedulableTrigger(config.triggerDate)) return null;
 
   const notificationId = await Notifications.scheduleNotificationAsync({
     content: {
