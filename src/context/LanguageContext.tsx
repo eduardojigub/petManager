@@ -1,6 +1,6 @@
 import React, { createContext, useState, useEffect, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import translations, { Locale } from '../i18n/translations';
+import { Locale, translate } from '../i18n/translations';
 
 interface LanguageContextType {
   locale: Locale;
@@ -15,6 +15,16 @@ export const LanguageContext = createContext<LanguageContextType>({
 });
 
 export const LANGUAGE_STORAGE_KEY = '@petlife_language';
+
+export async function loadAppTranslate(): Promise<LanguageContextType['t']> {
+  try {
+    const saved = await AsyncStorage.getItem(LANGUAGE_STORAGE_KEY);
+    const locale: Locale = saved === 'pt' ? 'pt' : 'en';
+    return (key, params) => translate(locale, key, params);
+  } catch {
+    return (key, params) => translate('en', key, params);
+  }
+}
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>('en');
@@ -33,15 +43,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const t = useCallback(
-    (key: string, params?: Record<string, string>) => {
-      let text = translations[locale][key] || translations['en'][key] || key;
-      if (params) {
-        Object.entries(params).forEach(([k, v]) => {
-          text = text.replace(`{${k}}`, v);
-        });
-      }
-      return text;
-    },
+    (key: string, params?: Record<string, string>) => translate(locale, key, params),
     [locale]
   );
 

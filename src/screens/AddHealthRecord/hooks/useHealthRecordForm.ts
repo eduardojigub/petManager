@@ -7,6 +7,7 @@ import { DogProfileContext } from '../../../context/DogProfileContext';
 import { LanguageContext } from '../../../context/LanguageContext';
 import useImageUpload from '../../../hooks/useImageUpload';
 import { scheduleReminder, cancelNotification } from '../../../utils/notificationHelper';
+import { buildHealthReminderContent, healthReminderTrigger } from '../../../utils/reminderPlan';
 
 const TYPES_WITH_DUE_DATE = ['Vaccine', 'Medication', 'Pet Groomer', 'Vet Appointment'];
 
@@ -89,14 +90,14 @@ export function useHealthRecordForm(record: any) {
       }
 
       // Schedule notification after Firestore save succeeds (uses helper with correct trigger + global toggle check)
-      if (shouldRemind) {
-        const reminderDate = new Date(dueDate.getTime() - reminderDays * 24 * 60 * 60 * 1000);
-        reminderDate.setHours(9, 0, 0, 0);
-
+      if (shouldRemind && dueDate) {
         const notificationId = await scheduleReminder({
-          title: t('notification.reminder', { type }),
-          body: t('notification.body', { description: extraInfo || description || type, name: selectedDog?.name || '', count: String(reminderDays) }),
-          triggerDate: reminderDate,
+          ...buildHealthReminderContent(
+            t,
+            { type, description, extraInfo, reminderDays },
+            selectedDog?.name || '',
+          ),
+          triggerDate: healthReminderTrigger(dueDate, reminderDays),
         });
 
         if (notificationId) {

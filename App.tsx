@@ -3,6 +3,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import {
   Alert,
   Animated,
+  AppState,
   Platform,
   StyleSheet,
   View,
@@ -33,6 +34,7 @@ import AddExpenseScreen from './src/screens/AddExpenseScreen';
 import CustomBackButton from './src/components/CustomBackButton';
 import TranslatedHeaderTitle from './src/components/TranslatedHeaderTitle';
 import { ensureUserIdBackfill } from './src/firebase/userIdBackfill';
+import { restoreRemindersIfPermitted } from './src/utils/rescheduleReminders';
 
 // Keep the splash screen visible while we fetch resources
 SplashScreen.preventAutoHideAsync();
@@ -110,10 +112,33 @@ export default function App() {
       const { status } = await Notifications.requestPermissionsAsync();
       if (status !== 'granted') {
         console.warn('Notification permissions not granted');
+        return;
+      }
+      try {
+        await restoreRemindersIfPermitted();
+      } catch (error: unknown) {
+        console.warn('Could not restore reminders', error);
       }
     };
     requestNotificationPermissions();
   }, []);
+
+  useEffect(() => {
+    if (!user || !ownershipReady) return undefined;
+
+    const restore = () => {
+      restoreRemindersIfPermitted().catch((error: unknown) => {
+        console.warn('Could not restore reminders', error);
+      });
+    };
+
+    restore();
+    const subscription = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') restore();
+    });
+
+    return () => subscription.remove();
+  }, [user, ownershipReady]);
 
   useEffect(() => {
     if (Platform.OS !== 'android') return;

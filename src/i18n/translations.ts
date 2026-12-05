@@ -326,6 +326,7 @@ const translations: Record<Locale, Record<string, string>> = {
     'notifications.enable': 'Enable Notifications',
     'notifications.permissionRequired': 'Permission Required',
     'notifications.enableInSettings': 'Enable notifications in device settings.',
+    'notifications.openSettings': 'Open Settings',
 
     // Help
     'help.faq1q': 'How do I add a new pet?',
@@ -523,8 +524,10 @@ const translations: Record<Locale, Record<string, string>> = {
     'notification.pastReminderTitle': 'Reminder Not Scheduled',
     'notification.pastReminderMsg': 'The reminder time has already passed. The record was saved without a notification.',
     'notifications.disabledTitle': 'Notifications Disabled',
-    'notifications.disabledMsg': 'All pending notifications have been canceled.',
-    'notifications.disableConfirmMsg': 'All pending reminders will be permanently canceled. You will need to re-create reminders manually if you enable notifications again.',
+    'notifications.disabledMsg': 'Pending notifications were canceled. Your reminders are scheduled again when you turn notifications back on.',
+    'notifications.disableConfirmMsg': 'Pending reminders will be paused. They are scheduled again when you turn notifications back on.',
+    'notifications.rescheduleFailed': 'Some reminders could not be scheduled. Turn notifications off and on again to retry.',
+    'notifications.updateFailed': 'Could not update your reminders. Try again.',
     'notification.scheduleFailedTitle': 'Reminder Not Scheduled',
     'notification.scheduleFailedMsg': 'The reminder could not be scheduled, but the record was saved.',
     'alert.someDeletesFailed': 'Some items could not be deleted. Please try again.',
@@ -880,6 +883,7 @@ const translations: Record<Locale, Record<string, string>> = {
     'notifications.enable': 'Ativar Notificacoes',
     'notifications.permissionRequired': 'Permissao Necessaria',
     'notifications.enableInSettings': 'Ative as notificacoes nas configuracoes do dispositivo.',
+    'notifications.openSettings': 'Abrir Ajustes',
 
     // Help
     'help.faq1q': 'Como adiciono um novo pet?',
@@ -1077,8 +1081,10 @@ const translations: Record<Locale, Record<string, string>> = {
     'notification.pastReminderTitle': 'Lembrete nao agendado',
     'notification.pastReminderMsg': 'O horario do lembrete ja passou. O registro foi salvo sem notificacao.',
     'notifications.disabledTitle': 'Notificacoes desativadas',
-    'notifications.disabledMsg': 'Todas as notificacoes pendentes foram canceladas.',
-    'notifications.disableConfirmMsg': 'Todos os lembretes pendentes serao cancelados permanentemente. Voce precisara recriar os lembretes manualmente se ativar as notificacoes novamente.',
+    'notifications.disabledMsg': 'As notificacoes pendentes foram canceladas. Seus lembretes voltam a ser agendados quando voce ativar as notificacoes.',
+    'notifications.disableConfirmMsg': 'Os lembretes pendentes serao pausados. Eles voltam a ser agendados quando voce ativar as notificacoes.',
+    'notifications.rescheduleFailed': 'Alguns lembretes nao puderam ser agendados. Desligue e ligue as notificacoes para tentar de novo.',
+    'notifications.updateFailed': 'Nao foi possivel atualizar os lembretes. Tente novamente.',
     'notification.scheduleFailedTitle': 'Lembrete nao agendado',
     'notification.scheduleFailedMsg': 'O lembrete nao pode ser agendado, mas o registro foi salvo.',
     'alert.someDeletesFailed': 'Alguns itens nao puderam ser deletados. Tente novamente.',
@@ -1110,5 +1116,15 @@ const translations: Record<Locale, Record<string, string>> = {
     'month.december': 'Dezembro',
   },
 };
+
+export function translate(locale: Locale, key: string, params?: Record<string, string>): string {
+  let text = translations[locale][key] || translations.en[key] || key;
+  if (params) {
+    Object.entries(params).forEach(([param, value]) => {
+      text = text.replace(`{${param}}`, value);
+    });
+  }
+  return text;
+}
 
 export default translations;
