@@ -1,6 +1,5 @@
 import React, { useContext } from 'react';
 import { getAuth, sendPasswordResetEmail } from '@react-native-firebase/auth';
-import { useNavigation } from '@react-navigation/native';
 import { useAlert } from '../../../hooks/useAlert';
 import {
   Container,
@@ -19,7 +18,6 @@ import { LanguageContext } from '../../../context/LanguageContext';
 export default function ForgotPasswordScreen() {
   const [email, setEmail] = React.useState('');
   const { alertVisible, alertTitle, alertMessage, showAlert, hideAlert } = useAlert();
-  const navigation = useNavigation();
   const { t } = useContext(LanguageContext);
 
   const handlePasswordReset = async () => {

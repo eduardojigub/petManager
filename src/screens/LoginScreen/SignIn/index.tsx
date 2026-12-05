@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { useNavigation } from '@react-navigation/native';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { getAuth, signInWithEmailAndPassword } from '@react-native-firebase/auth';
 import { useAlert } from '../../../hooks/useAlert';
 import {
@@ -23,13 +23,14 @@ import CustomAlert from '../../../components/GlobalAlert/GlobalAlert';
 import FormScreen from '../../../components/FormScreen';
 import { Eye, EyeSlash } from 'phosphor-react-native'; // Import eye icons
 import { LanguageContext } from '../../../context/LanguageContext';
+import { AuthStackParamList } from '../../../types/navigation';
 
 export default function SignInScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const { alertVisible, alertTitle, alertMessage, showAlert, hideAlert } = useAlert();
   const [showPassword, setShowPassword] = useState(false);
-  const navigation = useNavigation();
+  const navigation = useNavigation<NavigationProp<AuthStackParamList>>();
   const { t } = useContext(LanguageContext);
 
   const validateEmail = (email) => {
