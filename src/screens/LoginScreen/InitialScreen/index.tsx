@@ -24,10 +24,11 @@ import {
   VersionText,
 } from './styles';
 import Constants from 'expo-constants';
-import { useNavigation } from '@react-navigation/native';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { Heart, House, Bone, CalendarDots, CurrencyDollar } from 'phosphor-react-native';
 import initialScreenDog from '../../../assets/initialScreenDog.png';
 import { LanguageContext } from '../../../context/LanguageContext';
+import { AuthStackParamList } from '../../../types/navigation';
 
 function useFloatingAnimation(duration: number, distance: number) {
   const translateY = useRef(new Animated.Value(0)).current;
@@ -63,7 +64,7 @@ function useFloatingAnimation(duration: number, distance: number) {
 }
 
 export default function InitialScreen() {
-  const navigation = useNavigation();
+  const navigation = useNavigation<NavigationProp<AuthStackParamList>>();
   const { t, locale, setLocale } = useContext(LanguageContext);
 
   const float1 = useFloatingAnimation(2000, 6);

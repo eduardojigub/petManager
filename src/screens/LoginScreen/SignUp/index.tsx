@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { useNavigation } from '@react-navigation/native';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { getAuth, createUserWithEmailAndPassword } from '@react-native-firebase/auth';
 import { useAlert } from '../../../hooks/useAlert';
 import {
@@ -40,6 +40,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import CheckBox from '@react-native-community/checkbox';
 import CustomAlert from '../../../components/GlobalAlert/GlobalAlert';
 import { LanguageContext } from '../../../context/LanguageContext';
+import { AuthStackParamList } from '../../../types/navigation';
 
 export default function SignUpScreen() {
   const [email, setEmail] = useState('');
@@ -50,7 +51,7 @@ export default function SignUpScreen() {
   const [agree, setAgree] = useState(false);
   const { alertVisible, alertTitle, alertMessage, showAlert, hideAlert } = useAlert();
   const [termsVisible, setTermsVisible] = useState(false);
-  const navigation = useNavigation();
+  const navigation = useNavigation<NavigationProp<AuthStackParamList>>();
   const { locale, t } = useContext(LanguageContext);
 
   const handleOpenPrivacy = () => {
@@ -78,8 +79,11 @@ export default function SignUpScreen() {
     }
 
     try {
+      // App.tsx swaps the auth stack for AppTabs once onAuthStateChanged fires
+      // and the ownership backfill finishes. Initial is only registered on
+      // AuthStack, which unmounts as soon as the user exists, so navigating
+      // there flashes the welcome screen or is not handled by any navigator.
       await createUserWithEmailAndPassword(getAuth(), email, password);
-      navigation.navigate('Initial'); // Redirect back to initial screen after signing up
     } catch (error) {
       if (error.code === 'auth/email-already-in-use') {
         showAlert(t('common.error'), t('signUp.emailAlreadyRegistered'));
