@@ -4,6 +4,13 @@ import { queryOwnedByDog } from '../../../firebase/FirestoreService';
 import { DogProfileContext } from '../../../context/DogProfileContext';
 import { getAuth } from '@react-native-firebase/auth';
 import { useClearOnIdChange } from '../../../hooks/useClearOnIdChange';
+import {
+  buildExpenseView,
+  listExpensesForExport,
+  localDateKey,
+  normalizeExpense,
+  splitTotals,
+} from '../../../utils/recurringExpenses';
 
 export function useProfileData() {
   const { selectedDog, setSelectedDog } = useContext(DogProfileContext);
@@ -48,18 +55,20 @@ export function useProfileData() {
       const healthSnapshot = await getDocs(queryOwnedByDog('healthRecords', userId, selectedDog.id));
 
       const expensesSnapshot = await getDocs(queryOwnedByDog('expenses', userId, selectedDog.id));
-      const allExpenses = expensesSnapshot.docs.map((d: any) => ({ id: d.id, ...d.data() }));
-      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
-      const thisMonthTotal = allExpenses
-        .filter((e: any) => e.date >= startOfMonth)
-        .reduce((sum: number, e: any) => sum + (e.amount || 0), 0);
+      const allExpenses = expensesSnapshot.docs.map((d: { id: string; data: () => unknown }) => (
+        normalizeExpense(d.id, d.data())
+      ));
+      const todayKey = localDateKey(now);
+      const monthView = buildExpenseView(allExpenses, now.getMonth(), now.getFullYear(), todayKey);
+      const thisMonthTotal = splitTotals(monthView.monthItems).realized;
+      const recordedExpenses = listExpensesForExport(allExpenses, todayKey);
 
       const activities: any[] = [];
       healthSnapshot.docs.forEach((d: any) => {
         const data = d.data();
         activities.push({ id: d.id, title: `${data.type} — ${data.description || 'Record added'}`, date: data.date, icon: 'health', type: data.type });
       });
-      allExpenses.forEach((e: any) => {
+      recordedExpenses.forEach((e) => {
         activities.push({ id: e.id, title: `${e.title || e.type} — $${(e.amount || 0).toFixed(2)}`, date: e.date, icon: 'expense', type: e.type });
       });
       schedulesSnapshot.docs.forEach((d: any) => {

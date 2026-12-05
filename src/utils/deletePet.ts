@@ -53,6 +53,10 @@ export class DeletePetError extends Error {
  *   3. Delete Storage files those documents point at.
  *   4. Cancel local notifications stored on those documents.
  *   5. Delete health records, schedules and expenses.
+ *      A recurring series lives entirely in expenses: the original document,
+ *      any saved occurrence (`recurringSourceId`), and skipped dates on the
+ *      original. Forecasts are not stored. Deleting these documents removes
+ *      the series.
  *   6. Delete the dogProfiles document last.
  *
  * The profile stays until the related documents are gone. A retry finds whatever

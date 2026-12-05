@@ -5,11 +5,7 @@ import AddExpenseScreen from '../screens/AddExpenseScreen';
 import CustomBackButton from '../components/CustomBackButton';
 import TranslatedHeaderTitle from '../components/TranslatedHeaderTitle';
 import { headerStyle } from './styles';
-
-type ExpenseStackParamList = {
-  ExpenseScreen: undefined;
-  AddExpense: { expense?: any; addExpense?: (expense: any) => void };
-};
+import { ExpenseStackParamList } from '../types/navigation';
 
 const Stack = createStackNavigator<ExpenseStackParamList>();
 

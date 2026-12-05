@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { ScrollView } from 'react-native';
+import { Alert, ScrollView } from 'react-native';
 import {
   Container,
   ContentContainer,
@@ -13,8 +13,10 @@ import {
   StatValue,
   StatLabel,
   TotalRow,
+  TotalLine,
   TotalLabel,
   TotalValue,
+  ForecastTotalValue,
   YearTotalValue,
   AddButton,
   AddButtonText,
@@ -36,11 +38,8 @@ import MonthSelector from '../../components/MonthSelector';
 import expensesRecordsImage from '../../assets/expenseScreen.png';
 import HeaderlessInset from '../../components/HeaderlessInset';
 import { StackScreenProps } from '@react-navigation/stack';
-
-type ExpenseStackParamList = {
-  ExpenseScreen: undefined;
-  AddExpense: { expense?: any; addExpense?: (expense: any) => void };
-};
+import { ExpenseStackParamList } from '../../types/navigation';
+import { ExpenseListItem, isSeriesMember, splitTotals } from '../../utils/recurringExpenses';
 
 type Props = StackScreenProps<ExpenseStackParamList, 'ExpenseScreen'>;
 
@@ -59,7 +58,9 @@ const formatCurrency = (value: number) =>
 export default function ExpenseScreen({ navigation }: Props) {
   const { t } = useContext(LanguageContext);
   const { dogProfiles, selectedDog, userId, loadProfiles, handleSelectDog } = useDogProfiles();
-  const { expenses, allExpenses, fetchExpenses, handleConfirmDelete, handleDeleteAll } = useExpenses();
+  const {
+    expenses, yearExpenses, fetchExpenses, handleConfirmDelete, handleDeleteAll, templateFor,
+  } = useExpenses();
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
   const [selectedMonthIndex, setSelectedMonthIndex] = useState(new Date().getMonth());
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
@@ -88,15 +89,45 @@ export default function ExpenseScreen({ navigation }: Props) {
     ? expenses.filter((e) => e.type === activeFilter)
     : expenses;
 
-  const monthTotal = expenses.reduce((sum: number, e: any) => sum + e.amount, 0);
-  const yearTotal = allExpenses
-    .filter((e: any) => new Date(e.date).getFullYear() === selectedYear)
-    .reduce((sum: number, e: any) => sum + e.amount, 0);
+  const monthTotals = splitTotals(expenses);
+  const yearTotals = splitTotals(yearExpenses);
+  const realizedExpenses = expenses.filter((expense) => !expense.isForecast);
 
-  const foodTotal = expenses.filter((e: any) => e.type === 'Food').reduce((s: number, e: any) => s + e.amount, 0);
-  const medicalTotal = expenses.filter((e: any) => e.type === 'Medical').reduce((s: number, e: any) => s + e.amount, 0);
-  const groomingTotal = expenses.filter((e: any) => e.type === 'Grooming').reduce((s: number, e: any) => s + e.amount, 0);
-  const otherTotal = expenses.filter((e: any) => e.type === 'Toys' || e.type === 'Other').reduce((s: number, e: any) => s + e.amount, 0);
+  const sumType = (types: string[]) => realizedExpenses
+    .filter((expense) => types.includes(expense.type))
+    .reduce((sum, expense) => sum + expense.amount, 0);
+  const foodTotal = sumType(['Food']);
+  const medicalTotal = sumType(['Medical']);
+  const groomingTotal = sumType(['Grooming']);
+  const otherTotal = sumType(['Toys', 'Other']);
+
+  const openExpense = (item: ExpenseListItem) => {
+    if (!isSeriesMember(item)) {
+      navigation.navigate('AddExpense', { expense: item });
+      return;
+    }
+    Alert.alert(
+      t('alert.editRecurringExpense'),
+      t('alert.editRecurringExpenseMsg'),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('alert.editThisOccurrence'),
+          onPress: () => navigation.navigate('AddExpense', { expense: item, seriesScope: 'occurrence' }),
+        },
+        {
+          text: t('alert.editWholeSeries'),
+          onPress: () => {
+            const template = templateFor(item);
+            navigation.navigate('AddExpense', {
+              expense: template ?? item,
+              seriesScope: template ? 'series' : 'occurrence',
+            });
+          },
+        },
+      ],
+    );
+  };
 
   return (
     <HeaderlessInset>
@@ -130,10 +161,24 @@ export default function ExpenseScreen({ navigation }: Props) {
               {expenses.length > 0 && (
                 <>
                   <TotalRow>
-                    <TotalLabel>{t('expenses.monthTotal')}</TotalLabel>
-                    <TotalValue>{formatCurrency(monthTotal)}</TotalValue>
-                    <YearTotalValue>{t('common.year')}: {formatCurrency(yearTotal)}</YearTotalValue>
+                    <TotalLine>
+                      <TotalLabel>{t('expenses.monthRealized')}</TotalLabel>
+                      <TotalValue>{formatCurrency(monthTotals.realized)}</TotalValue>
+                    </TotalLine>
+                    <TotalLine>
+                      <TotalLabel>{t('expenses.monthForecast')}</TotalLabel>
+                      <ForecastTotalValue>{formatCurrency(monthTotals.forecast)}</ForecastTotalValue>
+                    </TotalLine>
+                    <TotalLine>
+                      <TotalLabel>{t('expenses.yearRealized')}</TotalLabel>
+                      <YearTotalValue>{formatCurrency(yearTotals.realized)}</YearTotalValue>
+                    </TotalLine>
+                    <TotalLine $last>
+                      <TotalLabel>{t('expenses.yearForecast')}</TotalLabel>
+                      <YearTotalValue>{formatCurrency(yearTotals.forecast)}</YearTotalValue>
+                    </TotalLine>
                   </TotalRow>
+                  {monthTotals.realized > 0 && (
                   <StatsCard>
                     <StatsRow>
                       <StatCard><StatValue color="#27ae60">{formatCurrency(foodTotal)}</StatValue><StatLabel>{t('expenses.food')}</StatLabel></StatCard>
@@ -142,6 +187,7 @@ export default function ExpenseScreen({ navigation }: Props) {
                       <StatCard><StatValue color="#e67e22">{formatCurrency(otherTotal)}</StatValue><StatLabel>{t('expenses.other')}</StatLabel></StatCard>
                     </StatsRow>
                   </StatsCard>
+                  )}
                 </>
               )}
 
@@ -162,8 +208,8 @@ export default function ExpenseScreen({ navigation }: Props) {
                   <ExpenseCardItem
                     key={item.id}
                     item={item}
-                    onDelete={(id) => handleConfirmDelete(id, selectedMonthIndex, selectedYear)}
-                    onPress={(e) => navigation.navigate('AddExpense', { expense: e })}
+                    onDelete={() => handleConfirmDelete(item, selectedMonthIndex, selectedYear)}
+                    onPress={() => openExpense(item)}
                     formatCurrency={formatCurrency}
                     t={t}
                   />

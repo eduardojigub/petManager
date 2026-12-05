@@ -123,6 +123,13 @@ export const FrequencyChipText = styled.Text<{ selected?: boolean }>`
   font-family: 'Poppins_600SemiBold';
 `;
 
+export const ScopeNote = styled.Text`
+  font-size: 13px;
+  color: #7289da;
+  font-family: 'Poppins_600SemiBold';
+  margin-bottom: 16px;
+`;
+
 export const SaveButton = styled.TouchableOpacity`
   background-color: #41245c;
   padding: 16px;

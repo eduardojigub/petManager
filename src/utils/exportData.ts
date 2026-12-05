@@ -3,6 +3,7 @@ import * as Sharing from 'expo-sharing';
 import { getUserDocuments } from '../firebase/FirestoreService';
 import { DogProfile } from '../types/dogProfile';
 import { HealthRecord, Schedule, Expense } from '../types/navigation';
+import { listExpensesForExport, localDateKey, normalizeExpense } from './recurringExpenses';
 
 function formatDate(dateStr: string): string {
   if (!dateStr) return '-';
@@ -268,12 +269,21 @@ function generateHTML(
   `;
 }
 
-/** PDF export reads every collection with `where('userId', '==', uid)`. Documents still missing userId are omitted until the backfill stamps them. */
+/**
+ * PDF export reads every collection with `where('userId', '==', uid)`.
+ * Documents still missing userId are omitted until the backfill stamps them.
+ * Recurring expenses already saved are included. Occurrences up to today that
+ * were never written are added from the series. Future forecasts are not.
+ */
 export async function exportUserData(): Promise<void> {
   const dogs = (await getUserDocuments('dogProfiles')) as DogProfile[];
   const healthRecords = (await getUserDocuments('healthRecords')) as HealthRecord[];
   const schedules = (await getUserDocuments('schedules')) as Schedule[];
-  const expenses = (await getUserDocuments('expenses')) as Expense[];
+  const storedExpenses = (await getUserDocuments('expenses')) as Expense[];
+  const expenses = listExpensesForExport(
+    storedExpenses.map((expense) => normalizeExpense(expense.id, expense)),
+    localDateKey(new Date()),
+  );
 
   const html = generateHTML(dogs, healthRecords, schedules, expenses);
 
