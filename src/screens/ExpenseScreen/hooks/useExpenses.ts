@@ -1,129 +1,140 @@
-import { useState, useContext, useCallback } from 'react';
-import { useClearOnIdChange } from '../../../hooks/useClearOnIdChange';
+import { useCallback, useContext, useRef, useState } from 'react';
 import { Alert } from 'react-native';
-import { collection, addDoc, doc, deleteDoc, getDocs } from '@react-native-firebase/firestore';
+import { getDocs } from '@react-native-firebase/firestore';
 import { getAuth } from '@react-native-firebase/auth';
-import { db } from '../../../firebase/Firestore';
 import { queryOwnedByDog } from '../../../firebase/FirestoreService';
+import { commitDeletePlan } from '../../../firebase/recurringExpenseWrites';
 import { DogProfileContext } from '../../../context/DogProfileContext';
 import { LanguageContext } from '../../../context/LanguageContext';
 import { confirmDelete } from '../../../utils/confirmDelete';
+import { useClearOnIdChange } from '../../../hooks/useClearOnIdChange';
+import {
+  DeletePlan,
+  ExpenseListItem,
+  ExpenseRecord,
+  ExpenseView,
+  applyDeleteToDocuments,
+  buildExpenseView,
+  isSeriesMember,
+  isSeriesTemplate,
+  localDateKey,
+  normalizeExpense,
+  planDeleteMonth,
+  planDeleteOccurrence,
+  planDeleteSeries,
+} from '../../../utils/recurringExpenses';
 
 export function useExpenses() {
-  const [expenses, setExpenses] = useState<any[]>([]);
-  const [allExpenses, setAllExpenses] = useState<any[]>([]);
+  const [expenses, setExpenses] = useState<ExpenseListItem[]>([]);
+  const [yearExpenses, setYearExpenses] = useState<ExpenseListItem[]>([]);
   const { selectedDog } = useContext(DogProfileContext);
   const { t } = useContext(LanguageContext);
-  useClearOnIdChange(selectedDog?.id, () => {
-    setExpenses([]);
-    setAllExpenses([]);
-  });
+  const storedRef = useRef<ExpenseRecord[]>([]);
+  const requestRef = useRef(0);
+  const mutationRef = useRef(0);
 
-  const generateRecurringExpenses = async (
-    allData: any[], monthIndex: number, year: number, userId: string,
-  ): Promise<any[]> => {
-    const recurringExpenses = allData.filter((e) => e.recurring && e.recurringFrequency);
-    const newExpenses: any[] = [];
-
-    for (const expense of recurringExpenses) {
-      const originalDate = new Date(expense.date);
-      const origMonth = originalDate.getMonth();
-      const origYear = originalDate.getFullYear();
-      const origDay = originalDate.getDate();
-
-      if (year < origYear || (year === origYear && monthIndex <= origMonth)) continue;
-
-      let shouldGenerate = false;
-      if (expense.recurringFrequency === 'weekly') {
-        const diffMs = new Date(year, monthIndex, origDay).getTime() - originalDate.getTime();
-        shouldGenerate = diffMs / (7 * 24 * 60 * 60 * 1000) >= 1;
-      } else if (expense.recurringFrequency === 'monthly') {
-        shouldGenerate = true;
-      } else if (expense.recurringFrequency === 'yearly') {
-        shouldGenerate = monthIndex === origMonth;
-      }
-
-      if (!shouldGenerate) continue;
-
-      const alreadyExists = allData.some((e) => {
-        if (e.recurringSourceId !== expense.id) return false;
-        const eDate = new Date(e.date);
-        return eDate.getMonth() === monthIndex && eDate.getFullYear() === year;
-      });
-
-      if (alreadyExists) continue;
-
-      const lastDayOfMonth = new Date(year, monthIndex + 1, 0).getDate();
-      const targetDay = Math.min(origDay, lastDayOfMonth);
-      const targetDate = new Date(year, monthIndex, targetDay);
-
-      const newExpense = {
-        title: expense.title,
-        amount: expense.amount,
-        type: expense.type,
-        date: targetDate.toISOString(),
-        dogId: expense.dogId,
-        userId,
-        recurring: false,
-        recurringFrequency: null,
-        recurringSourceId: expense.id,
-      };
-
-      try {
-        const docRef = await addDoc(collection(db, 'expenses'), newExpense);
-        newExpenses.push({ ...newExpense, id: docRef.id });
-      } catch (error) {
-        console.error('Error creating recurring expense:', error);
-      }
-    }
-    return newExpenses;
-  };
-
-  const updateFilteredExpenses = useCallback((all: any[], monthIndex: number, year: number) => {
-    const filtered = all.filter((expense: any) => {
-      const expenseDate = new Date(expense.date);
-      return expenseDate.getMonth() === monthIndex && expenseDate.getFullYear() === year;
-    });
-    setExpenses(filtered);
+  const publish = useCallback((docs: ExpenseRecord[], monthIndex: number, year: number) => {
+    const view: ExpenseView = buildExpenseView(docs, monthIndex, year, localDateKey(new Date()));
+    setExpenses(view.monthItems);
+    setYearExpenses(view.yearItems);
   }, []);
+
+  useClearOnIdChange(selectedDog?.id, () => {
+    requestRef.current += 1;
+    storedRef.current = [];
+    setExpenses([]);
+    setYearExpenses([]);
+  });
 
   const fetchExpenses = useCallback(async (monthIndex: number, year: number) => {
     const userId = getAuth().currentUser?.uid;
     if (!selectedDog || !userId) {
+      storedRef.current = [];
       setExpenses([]);
-      setAllExpenses([]);
+      setYearExpenses([]);
       return;
     }
+    const requestId = ++requestRef.current;
+    const mutationAtStart = mutationRef.current;
     try {
       const snapshot = await getDocs(queryOwnedByDog('expenses', userId, selectedDog.id));
-      const expensesData = snapshot.docs.map((d: any) => ({ id: d.id, ...d.data() }));
-      const generated = await generateRecurringExpenses(expensesData, monthIndex, year, userId);
-      const allData = [...expensesData, ...generated];
-      const sorted = allData.sort((a: any, b: any) => new Date(b.date).getTime() - new Date(a.date).getTime());
-      setAllExpenses(sorted);
-      updateFilteredExpenses(sorted, monthIndex, year);
+      if (requestId !== requestRef.current || mutationAtStart !== mutationRef.current) return;
+      const docs = snapshot.docs.map((item: { id: string; data: () => unknown }) => (
+        normalizeExpense(item.id, item.data())
+      ));
+      storedRef.current = docs;
+      publish(docs, monthIndex, year);
     } catch (error) {
       console.error('Error fetching expenses:', error);
     }
-  }, [selectedDog, updateFilteredExpenses]);
+  }, [publish, selectedDog]);
 
-  const handleConfirmDelete = (id: string, monthIndex: number, year: number) => {
-    confirmDelete({
-      title: t('alert.deleteExpense'),
-      message: t('alert.deleteExpenseMsg'),
-      onConfirm: async () => {
-        try {
-          await deleteDoc(doc(db, 'expenses', id));
-          const updated = allExpenses.filter((e) => e.id !== id);
-          setAllExpenses(updated);
-          updateFilteredExpenses(updated, monthIndex, year);
-          Alert.alert(t('common.success'), t('alert.expenseDeleted'));
-        } catch (error) {
-          console.error('Error deleting expense:', error);
-          Alert.alert(t('common.error'), t('alert.failedDeleteExpense'));
-        }
-      },
-    });
+  const templateFor = useCallback((item: ExpenseRecord): ExpenseRecord | null => {
+    if (item.recurringSourceId) {
+      return storedRef.current.find((doc) => doc.id === item.recurringSourceId) ?? null;
+    }
+    if (isSeriesTemplate(item)) return item;
+    return null;
+  }, []);
+
+  const commitPlan = useCallback(async (
+    plan: DeletePlan,
+    monthIndex: number,
+    year: number,
+    successKey: string,
+  ) => {
+    const userId = getAuth().currentUser?.uid;
+    if (!userId) {
+      Alert.alert(t('common.error'), t('alert.userNotLogged'));
+      return;
+    }
+    mutationRef.current += 1;
+    try {
+      await commitDeletePlan(plan, userId);
+      const next = applyDeleteToDocuments(storedRef.current, plan);
+      storedRef.current = next;
+      publish(next, monthIndex, year);
+      mutationRef.current += 1;
+      Alert.alert(t('common.success'), t(successKey));
+    } catch (error) {
+      console.error('Error deleting expense:', error);
+      Alert.alert(t('common.error'), t('alert.failedDeleteExpense'));
+    }
+  }, [publish, t]);
+
+  const handleConfirmDelete = (item: ExpenseListItem, monthIndex: number, year: number) => {
+    if (!isSeriesMember(item)) {
+      confirmDelete({
+        title: t('alert.deleteExpense'),
+        message: t('alert.deleteExpenseMsg'),
+        confirmText: t('common.delete'),
+        cancelText: t('common.cancel'),
+        onConfirm: () => commitPlan(planDeleteOccurrence(item), monthIndex, year, 'alert.expenseDeleted'),
+      });
+      return;
+    }
+
+    Alert.alert(
+      t('alert.deleteRecurringExpense'),
+      t('alert.deleteRecurringExpenseMsg'),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('alert.deleteThisOccurrence'),
+          onPress: () => commitPlan(planDeleteOccurrence(item), monthIndex, year, 'alert.occurrenceDeleted'),
+        },
+        {
+          text: t('alert.deleteWholeSeries'),
+          style: 'destructive',
+          onPress: () => commitPlan(
+            planDeleteSeries(storedRef.current, item),
+            monthIndex,
+            year,
+            'alert.seriesDeleted',
+          ),
+        },
+      ],
+    );
   };
 
   const handleDeleteAll = (monthIndex: number, year: number) => {
@@ -136,27 +147,23 @@ export function useExpenses() {
         {
           text: t('common.deleteAll'),
           style: 'destructive',
-          onPress: async () => {
-            try {
-              await Promise.allSettled(
-                expenses.map(async (e) => deleteDoc(doc(db, 'expenses', e.id)))
-              );
-              const updated = allExpenses.filter((e) => !expenses.find((exp) => exp.id === e.id));
-              setAllExpenses(updated);
-              updateFilteredExpenses(updated, monthIndex, year);
-              Alert.alert(t('common.success'), t('alert.allExpensesDeleted'));
-            } catch (error) {
-              console.error('Error deleting all expenses', error);
-              Alert.alert(t('common.error'), t('alert.failedDeleteAllExpenses'));
-            }
-          },
+          onPress: () => commitPlan(
+            planDeleteMonth(expenses),
+            monthIndex,
+            year,
+            'alert.allExpensesDeleted',
+          ),
         },
-      ]
+      ],
     );
   };
 
   return {
-    expenses, allExpenses, fetchExpenses, updateFilteredExpenses,
-    handleConfirmDelete, handleDeleteAll,
+    expenses,
+    yearExpenses,
+    fetchExpenses,
+    handleConfirmDelete,
+    handleDeleteAll,
+    templateFor,
   };
 }

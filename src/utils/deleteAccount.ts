@@ -72,6 +72,9 @@ interface DeleteAccountOptions {
  * Auth user. The login is removed only after remote data is confirmed gone,
  * so a failure leaves the account signed in and able to retry.
  *
+ * Recurring expenses are documents in `expenses` (the series and any saved
+ * occurrence). Forecasts are not stored. They are removed with that collection.
+ *
  * This repo has no Cloud Function. Deletion runs as the signed-in user and
  * needs security rules that allow that user to read and delete documents
  * whose userId is their uid, plus the Storage files those documents point at.

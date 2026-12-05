@@ -6,7 +6,7 @@ import {
   Container, ContentContainer, SectionTitle,
   FormCard, InputGroup, InputLabel, StyledInput, DateButton, DateButtonText,
   RecurringRow, RecurringLabel, FrequencyChipsRow, FrequencyChip, FrequencyChipText,
-  SaveButton, SaveButtonText,
+  ScopeNote, SaveButton, SaveButtonText,
 } from './styles';
 import DatePickerField from '../../components/DatePickerField';
 import TypeChipGrid from '../../components/TypeChipGrid';
@@ -22,8 +22,9 @@ const FREQUENCY_OPTIONS = [
 ] as const;
 
 export default function AddExpenseScreen({ navigation, route }: any) {
-  const { expense } = route.params || {};
-  const form = useExpenseForm(expense);
+  const { expense, seriesScope } = route.params || {};
+  const form = useExpenseForm(expense, seriesScope);
+  const editingOccurrence = seriesScope === 'occurrence';
 
   const onSave = () => {
     form.handleSave((addedExpense) => {
@@ -50,6 +51,8 @@ export default function AddExpenseScreen({ navigation, route }: any) {
             {form.type ? (
               <>
                 <FormCard>
+                  {seriesScope === 'occurrence' && <ScopeNote>{form.t('add.editingOccurrence')}</ScopeNote>}
+                  {seriesScope === 'series' && <ScopeNote>{form.t('add.editingSeries')}</ScopeNote>}
                   <InputGroup>
                     <InputLabel>{form.t('add.title')}</InputLabel>
                     <StyledInput
@@ -81,7 +84,7 @@ export default function AddExpenseScreen({ navigation, route }: any) {
                     />
                   </InputGroup>
 
-                  <InputGroup>
+                  {!editingOccurrence && <InputGroup>
                     <InputLabel>{form.t('add.recurring')}</InputLabel>
                     <RecurringRow>
                       <ArrowsClockwise size={20} color="#41245c" />
@@ -107,12 +110,16 @@ export default function AddExpenseScreen({ navigation, route }: any) {
                         ))}
                       </FrequencyChipsRow>
                     )}
-                  </InputGroup>
+                  </InputGroup>}
                 </FormCard>
 
                 <SaveButton onPress={onSave}>
                   <SaveButtonText>
-                    {expense ? form.t('add.updateExpense') : form.t('add.saveExpense')}
+                    {seriesScope === 'occurrence'
+                      ? form.t('add.updateOccurrence')
+                      : seriesScope === 'series'
+                        ? form.t('add.updateSeries')
+                        : expense ? form.t('add.updateExpense') : form.t('add.saveExpense')}
                   </SaveButtonText>
                 </SaveButton>
               </>

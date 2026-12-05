@@ -43,9 +43,6 @@ export const TotalRow = styled.View`
   border-radius: 16px;
   padding: 16px 20px;
   margin-bottom: 20px;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
   shadow-color: #000;
   shadow-offset: 0px 2px;
   shadow-opacity: 0.05;
@@ -53,7 +50,16 @@ export const TotalRow = styled.View`
   elevation: 1;
 `;
 
+export const TotalLine = styled.View<{ $last?: boolean }>`
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: ${({ $last }) => ($last ? '0px' : '8px')};
+`;
+
 export const TotalLabel = styled.Text`
+  flex: 1;
+  margin-right: 12px;
   font-size: 13px;
   color: #666;
   font-family: 'Poppins_400Regular';
@@ -65,6 +71,12 @@ export const TotalValue = styled.Text`
   font-family: 'Poppins_700Bold';
 `;
 
+export const ForecastTotalValue = styled.Text`
+  font-size: 16px;
+  color: #7289da;
+  font-family: 'Poppins_700Bold';
+`;
+
 export const YearTotalValue = styled.Text`
   font-size: 14px;
   color: #999;
@@ -72,9 +84,9 @@ export const YearTotalValue = styled.Text`
 `;
 
 // Expense card
-export const ExpenseCard = styled.TouchableOpacity<{ borderColor?: string }>`
+export const ExpenseCard = styled.TouchableOpacity<{ borderColor?: string; $forecast?: boolean }>`
   flex-direction: row;
-  background-color: #fff;
+  background-color: ${({ $forecast }) => ($forecast ? '#f4f7ff' : '#fff')};
   border-radius: 16px;
   padding: 16px;
   margin-bottom: 12px;
@@ -119,9 +131,9 @@ export const ExpenseRight = styled.View`
   justify-content: center;
 `;
 
-export const ExpenseAmount = styled.Text`
+export const ExpenseAmount = styled.Text<{ $forecast?: boolean }>`
   font-size: 15px;
-  color: #41245c;
+  color: ${({ $forecast }) => ($forecast ? '#7289da' : '#41245c')};
   font-family: 'Poppins_700Bold';
 `;
 
@@ -146,4 +158,20 @@ export const RecurringBadgeText = styled.Text`
   color: #41245c;
   font-family: 'Poppins_600SemiBold';
   margin-left: 4px;
+`;
+
+export const ForecastBadge = styled.View`
+  flex-direction: row;
+  align-items: center;
+  align-self: flex-start;
+  background-color: #edf2fb;
+  padding: 2px 8px;
+  border-radius: 8px;
+  margin-top: 4px;
+`;
+
+export const ForecastBadgeText = styled.Text`
+  font-size: 10px;
+  color: #7289da;
+  font-family: 'Poppins_600SemiBold';
 `;

@@ -52,7 +52,20 @@ export interface Expense {
   userId?: string;
   recurring?: boolean;
   recurringFrequency?: 'weekly' | 'monthly' | 'yearly' | null;
+  recurringSourceId?: string;
+  occurrenceDate?: string;
+  excludedOccurrenceDates?: string[];
+  seriesOverride?: boolean;
 }
+
+export type ExpenseStackParamList = {
+  ExpenseScreen: undefined;
+  AddExpense: {
+    expense?: Expense & { projected?: boolean };
+    seriesScope?: 'occurrence' | 'series';
+    addExpense?: (expense: Expense) => void;
+  };
+};
 
 export type AuthStackParamList = {
   Initial: undefined;
