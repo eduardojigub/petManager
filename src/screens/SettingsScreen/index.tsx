@@ -1,5 +1,5 @@
-import React, { useCallback, useContext, useState } from 'react';
-import { Linking, Share, Alert } from 'react-native';
+import React, { useCallback, useContext, useRef, useState } from 'react';
+import { Linking, Share, Alert, Pressable } from 'react-native';
 import { getAuth, signOut } from '@react-native-firebase/auth';
 import { useNavigation, NavigationProp, useFocusEffect } from '@react-navigation/native';
 import { SettingsStackParamList } from '../../types/navigation';
@@ -11,6 +11,7 @@ import { exportUserData } from '../../utils/exportData';
 import { LanguageContext } from '../../context/LanguageContext';
 import { Locale } from '../../i18n/translations';
 import { privacyPolicyUrlForLocale } from '../../constants/privacy';
+import { triggerTestCrash } from '../../firebase/crashReporting';
 import SettingsModals from './components/SettingsModals';
 import HeaderlessInset from '../../components/HeaderlessInset';
 import {
@@ -64,6 +65,29 @@ export default function SettingsScreen() {
   };
 
   const handleSelectLanguage = (lang: Locale) => { setLocale(lang); setShowLanguageModal(false); };
+
+  const versionTaps = useRef(0);
+  const versionTapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleVersionPress = () => {
+    versionTaps.current += 1;
+    if (versionTapTimer.current) clearTimeout(versionTapTimer.current);
+    versionTapTimer.current = setTimeout(() => {
+      versionTaps.current = 0;
+    }, 4000);
+    if (versionTaps.current < 7) return;
+    versionTaps.current = 0;
+    Alert.alert(t('settings.testCrashTitle'), t('settings.testCrashBody'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('settings.testCrashConfirm'),
+        style: 'destructive',
+        onPress: () => {
+          triggerTestCrash().catch(() => undefined);
+        },
+      },
+    ]);
+  };
 
   const handleOpenPrivacy = () => {
     Linking.openURL(privacyPolicyUrlForLocale(locale)).catch(() =>
@@ -128,7 +152,9 @@ export default function SettingsScreen() {
           </MenuItem>
         </MenuCard>
 
-        <FooterText>Pet's Life v{appVersion}</FooterText>
+        <Pressable onPress={handleVersionPress} hitSlop={16}>
+          <FooterText>Pet's Life v{appVersion}</FooterText>
+        </Pressable>
         <FooterSubtext>{t('settings.footer')}</FooterSubtext>
       </ContentContainer>
 

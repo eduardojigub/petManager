@@ -8,7 +8,8 @@
     "preview": {
       "ios": {
         "distribution": "internal",
-        "image": "macos-sequoia-15.6-xcode-26.0"
+        "image": "macos-sequoia-15.6-xcode-26.0",
+        "buildArtifactPaths": ["dist-sourcemaps/**/*"]
       },
       "android": {
         "distribution": "internal",
@@ -20,7 +21,8 @@
       "distribution": "store",
       "autoIncrement": true,
       "ios": {
-        "image": "macos-sequoia-15.6-xcode-26.0"
+        "image": "macos-sequoia-15.6-xcode-26.0",
+        "buildArtifactPaths": ["dist-sourcemaps/**/*"]
       },
       "android": {
         "buildType": "app-bundle",

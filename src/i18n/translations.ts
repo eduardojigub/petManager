@@ -25,6 +25,11 @@ const translations: Record<Locale, Record<string, string>> = {
     'settings.logout': 'Log Out',
     'settings.logoutSub': 'Sign out of your account',
     'settings.footer': 'Made with love for pet lovers',
+    'settings.testCrashTitle': 'Send a test crash?',
+    'settings.testCrashBody': 'The app will close. This checks crash reports and only sends them from a release build. Open the app again afterwards so the report can upload.',
+    'settings.testCrashConfirm': 'Close the app',
+    'crash.title': 'Something went wrong',
+    'crash.body': "Close Pet's Life and open it again.",
 
     // Rate & Share modal
     'rateShare.title': 'Rate & Share',
@@ -602,6 +607,11 @@ const translations: Record<Locale, Record<string, string>> = {
     'settings.logout': 'Sair',
     'settings.logoutSub': 'Sair da sua conta',
     'settings.footer': 'Feito com amor para amantes de pets',
+    'settings.testCrashTitle': 'Enviar uma falha de teste?',
+    'settings.testCrashBody': 'O aplicativo vai fechar. Isso confere o relatório de falhas e só envia o relatório numa build de lançamento. Abra o aplicativo de novo em seguida para o relatório subir.',
+    'settings.testCrashConfirm': 'Fechar o aplicativo',
+    'crash.title': 'Algo deu errado',
+    'crash.body': "Feche o Pet's Life e abra de novo.",
 
     // Rate & Share modal
     'rateShare.title': 'Avaliar e Compartilhar',

@@ -28,9 +28,9 @@ Lido no código, sem assumir SDK que o app não liga:
 - No aparelho: AsyncStorage (`selectedDogId`, `notificationsEnabled`, `@petlife_language`, marca do backfill). Notificações locais com `expo-notifications`. O código não pede token de push.
 - Exportação: PDF local com `expo-print` e folha de compartilhamento com `expo-sharing`. Não inclui e-mail nem arquivos de foto.
 - Exclusão: Ajustes → Conta → Excluir minha conta. Pede a senha, apaga documentos encontrados da conta, fotos ainda ligadas a esses documentos ou à foto do perfil, lembretes locais e preferências locais (o idioma fica), e por último o usuário do Auth.
-- `package.json` não depende de analytics, Crashlytics, anúncios nem `expo-web-browser`. `GoogleService-Info.plist` tem `IS_ANALYTICS_ENABLED` e `IS_ADS_ENABLED` em falso. Os módulos Firebase instalados são só `app`, `auth`, `firestore` e `storage`, sem Analytics nem Crashlytics. O app não usa `expo-updates` (sem atualização remota de código). As pastas `ios/` e `android/` não ficam no repositório: a EAS gera as duas a partir do `app.json`, onde também está o privacy manifest do iOS (`ios.privacyManifests`).
+- `package.json` inclui `@react-native-firebase/crashlytics` 23.8.8, a mesma versão de `app`, `auth`, `firestore` e `storage`. Não inclui Analytics, anúncios nem `expo-web-browser`. `GoogleService-Info.plist` continua com `IS_ANALYTICS_ENABLED` e `IS_ADS_ENABLED` em falso. Numa build de lançamento, o Crashlytics envia o rastreamento da falha, o estado do aparelho ligado a essa falha, a versão, o número do build, o perfil da build (`production`, `preview` ou desenvolvimento) e, se houver sessão, só o uid. Não envia e-mail, nome de exibição, nome do pet, anotações, despesas nem fotos. Build de desenvolvimento não envia relatório (`crashlytics_debug_enabled` está falso). O app não usa `expo-updates` (sem atualização remota de código). As pastas `ios/` e `android/` não ficam no repositório: a EAS gera as duas a partir do `app.json`, onde também está o privacy manifest do iOS (`ios.privacyManifests`) e o config plugin do Crashlytics.
 
-Não marcar na ficha o que esta lista não mostra: localização, contatos, calendário, SMS, áudio, vídeo, identificador de publicidade, histórico de navegação, saúde do usuário (HealthKit), pagamento, crash, analytics, anúncios, rastreamento.
+Não marcar na ficha o que esta lista não mostra: localização, contatos, calendário, SMS, áudio, vídeo, identificador de publicidade, histórico de navegação, saúde do usuário (HealthKit), pagamento, analytics de produto, anúncios, rastreamento. Crash data entra na ficha, como a tabela abaixo.
 
 O projeto iOS tem textos de permissão de câmera e microfone, e `app.json` declara `RECORD_AUDIO` no Android. O código não abre a câmera, não grava áudio e não pede essas permissões em execução. Não declarar câmera, microfone ou áudio como dados coletados. Vale remover essas permissões numa mudança separada, para a ficha do binário não sugerir o contrário.
 
@@ -52,7 +52,7 @@ Pergunta inicial: **Do you or your third-party partners collect data from this a
 
 **Yes.** A resposta atual “Data Not Collected” está errada.
 
-Para cada tipo abaixo: **Collected: Yes**. **Used for Tracking: No**. **Linked to the user's identity: Yes**. Purpose: só **App Functionality**. Não marcar Third-Party Advertising, Developer's Advertising or Marketing, Analytics, Product Personalization nem Other Purposes.
+Para cada tipo com **Sim** na coluna Marcar: **Collected: Yes**. **Used for Tracking: No**. **Linked to the user's identity: Yes**. Purpose: só **App Functionality**. Não marcar Third-Party Advertising, Developer's Advertising or Marketing, Analytics, Product Personalization nem Other Purposes. Device ID, se o relatório do binário obrigar a marcá-lo, é a exceção: coletado e não ligado à identidade.
 
 | Data type (rótulo da Apple) | Marcar | O que é, no app |
 | --- | --- | --- |
@@ -70,17 +70,19 @@ Para cada tipo abaixo: **Collected: Yes**. **Used for Tracking: No**. **Linked t
 | User Content → Emails or Text Messages, Audio Data, Gameplay Content, Customer Support | Não | E-mail de suporte vai para a caixa `eduardobrunoit@gmail.com`, fora de um SDK de suporte do app. |
 | Browsing History, Search History | Não | |
 | Identifiers → **User ID** | Sim | uid do Firebase Authentication. |
-| Identifiers → Device ID | Não | O app não lê IDFA, Android ID nem identificador de publicidade. Sem prompt de rastreamento (ATT). |
+| Identifiers → Device ID | Não, salvo o relatório do binário | O app não lê IDFA, Android ID nem identificador de publicidade. Sem prompt de rastreamento (ATT). O Crashlytics gera um identificador da instalação para agrupar falhas do mesmo aparelho. Se o privacy report do binário listar Device ID por isso, marcar coletado, **não** ligado à identidade (o uid já está em User ID), sem rastreamento, finalidade só App Functionality. Esse tipo, se marcado, entra em Data Not Linked to You. |
 | Purchases | Não | Sem compra in-app. |
 | Usage Data → Product Interaction, Advertising Data, Other Usage Data | Não | Sem analytics. |
-| Diagnostics → Crash Data, Performance Data, Other Diagnostic Data | Não | Sem Crashlytics nem SDK de diagnóstico. `console` fica no aparelho. |
+| Diagnostics → **Crash Data** | Sim | Rastreamento da falha numa build de lançamento. Ligado à identidade: **Sim**, porque o relatório leva o uid. Rastreamento: Não. Finalidade: só App Functionality. |
+| Diagnostics → Performance Data | Não | Não há Firebase Performance. Se o privacy report do binário listar Performance Data por causa do manifesto do SDK do Crashlytics, marcar também: sem rastreamento, finalidade só App Functionality, ligado à identidade. |
+| Diagnostics → **Other Diagnostic Data** | Sim | Modelo do aparelho, sistema, versão, número do build e o marcador de ambiente (`production`, `staging` ou `development`). Mesmas respostas de ligação, rastreamento e finalidade da Crash Data. |
 | Surroundings, Body, Other Data | Não | |
 
 “Data Used to Track You”: nenhum tipo.
 
-“Data Linked to You”: Name, Email Address, Other Financial Info, Photos or Videos, Other User Content, User ID.
+“Data Linked to You”: Name, Email Address, Other Financial Info, Photos or Videos, Other User Content, User ID, Crash Data, Other Diagnostic Data.
 
-“Data Not Linked to You”: nenhum.
+“Data Not Linked to You”: nenhum, salvo Device ID se o privacy report do binário obrigar a marcá-lo, como a nota da tabela.
 
 A senha não tem tipo próprio. Ela vai para o Firebase Authentication e não é um campo do Firestore.
 
@@ -116,12 +118,14 @@ Para cada um: Collected **Yes**, Shared **No**, processado de forma efêmera **N
 | Informações financeiras → **Outras informações financeiras** (`Other financial info`) | O usuário escolhe. Dá para não lançar despesas. | Funcionalidade do app |
 | Fotos e vídeos → **Fotos** (`Photos`) | O usuário escolhe. | Funcionalidade do app |
 | Atividade no app → **Outro conteúdo gerado pelo usuário** (`Other user-generated content`) | O usuário escolhe. A conta existe sem pets; as funções de pet guardam o que ele digitar. | Funcionalidade do app |
+| Informações do app e desempenho → **Registros de falhas** (`Crash logs`) | Coletado na build de lançamento. A pessoa não escolhe. Não é efêmero. | Funcionalidade do app |
+| Informações do app e desempenho → **Diagnóstico** (`Diagnostics`) | Coletado na build de lançamento, junto do registro de falha (modelo, sistema, versão, número do build, ambiente). Não é efêmero. | Funcionalidade do app |
 
-Não marcar estas finalidades: Analytics, Developer communications, Advertising or marketing, Fraud prevention, security, and compliance, Personalization. O app não implementa isso. O e-mail de redefinição de senha é o Firebase Authentication, coberto por gerenciamento da conta.
+Não marcar estas finalidades: Analytics, Developer communications, Advertising or marketing, Fraud prevention, security, and compliance, Personalization. O app não implementa isso. O e-mail de redefinição de senha é o Firebase Authentication, coberto por gerenciamento da conta. A ficha da Google para o Crashlytics às vezes aponta a finalidade Analytics. Neste app o relatório serve para corrigir falha, não para medir uso do produto (isso é a história de analytics, separada). Marcar só funcionalidade do app. Se o formulário não aceitar essa finalidade para registros de falhas, Analytics fica restrita a esses dois tipos e ao que o formulário exigir.
 
 ### Tipos para deixar desmarcados
 
-Localização (aproximada e precisa). Endereço, telefone, raça e etnia, crenças, orientação sexual, outras informações pessoais além do nome, e-mail e uid. Informações de pagamento, histórico de compras, score de crédito. Informações de saúde e de condicionamento físico. E-mails, SMS e outras mensagens no app. Vídeos. Gravações de voz ou som, arquivos de música, outros áudios. Arquivos e documentos (o PDF é gerado no aparelho e o usuário escolhe o destino; o desenvolvedor não o recebe). Calendário. Contatos. Interações no app, histórico de pesquisa no app, apps instalados, outras ações. Navegação na web. Registros de falhas, diagnósticos, outros dados de desempenho. IDs do dispositivo ou outros IDs.
+Localização (aproximada e precisa). Endereço, telefone, raça e etnia, crenças, orientação sexual, outras informações pessoais além do nome, e-mail e uid. Informações de pagamento, histórico de compras, score de crédito. Informações de saúde e de condicionamento físico. E-mails, SMS e outras mensagens no app. Vídeos. Gravações de voz ou som, arquivos de música, outros áudios. Arquivos e documentos (o PDF é gerado no aparelho e o usuário escolhe o destino; o desenvolvedor não o recebe). Calendário. Contatos. Interações no app, histórico de pesquisa no app, apps instalados, outras ações. Navegação na web. Outros dados de desempenho (não há Firebase Performance). IDs do dispositivo ou outros IDs, salvo se o relatório do binário listar o identificador de instalação do Crashlytics: nesse caso marcar Device or other IDs, não compartilhado, não efêmero, finalidade só funcionalidade do app. Não é o identificador de publicidade.
 
 ## Exclusão de conta no Play (além do Data safety)
 
@@ -135,12 +139,13 @@ Se o formulário de exclusão de conta pedir um URL na web, usar `https://eduard
 - Se a exclusão falha no meio, a conta permanece ativa de propósito, para tentar de novo.
 - O idioma (`@petlife_language`) fica no aparelho.
 - Não há prazo automático de retenção no código. Os dados ficam enquanto a conta existir.
+- Relatórios de falha já enviados ficam no Crashlytics. Excluir a conta não apaga esses relatórios. Eles não têm e-mail, nome nem conteúdo do pet.
 
 Esses limites estão escritos na política, em linguagem direta, na seção de exclusão.
 
 ## Passos manuais depois do merge
 
 1. Este PR entra em `staging`. A política só fica no URL público quando `staging` for para `main` e o GitHub Pages for ligado: Settings → Pages → Deploy from a branch → Branch **main** → Folder **/docs** → Save. O arquivo `docs/.nojekyll` faz o Pages servir o HTML como está.
-2. Abrir `https://eduardojigub.github.io/petManager/privacy/` e `en.html`. Confirmar a data 14 de novembro de 2026, o e-mail e o caminho de exclusão.
-3. App Store Connect: Privacy Policy URL e App Privacy com a tabela desta página. Tirar “Data Not Collected”.
-4. Play Console: URL da política, Segurança dos dados e o URL de exclusão, com a tabela desta página.
+2. Abrir `https://eduardojigub.github.io/petManager/privacy/` e `en.html`. Confirmar a data 7 de dezembro de 2026, o e-mail, o caminho de exclusão e a seção de relatórios de falha.
+3. App Store Connect: Privacy Policy URL e App Privacy com a tabela desta página. Tirar “Data Not Collected”. Incluir Crash Data e Other Diagnostic Data, ligados à identidade, sem rastreamento, finalidade só App Functionality.
+4. Play Console: URL da política, Segurança dos dados e o URL de exclusão, com a tabela desta página. Incluir Crash logs e Diagnostics.

@@ -66,6 +66,8 @@
     "plugins": [
       "@react-native-firebase/app",
       "@react-native-firebase/auth",
+      "@react-native-firebase/crashlytics",
+      "./plugins/withCrashlyticsSymbols",
       [
         "expo-image-picker",
         {
@@ -85,6 +87,7 @@
             "forceStaticLinking": [
               "RNFBApp",
               "RNFBAuth",
+              "RNFBCrashlytics",
               "RNFBFirestore",
               "RNFBStorage"
             ]
