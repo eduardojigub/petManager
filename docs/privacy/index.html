@@ -8,7 +8,7 @@
     Não é aconselhamento jurídico. O texto descreve o que o código do Pet's Life faz.
   -->
   <title>Política de Privacidade — Pet's Life</title>
-  <meta name="description" content="Política de privacidade do aplicativo Pet's Life. Data de vigência: 14 de novembro de 2026.">
+  <meta name="description" content="Política de privacidade do aplicativo Pet's Life. Data de vigência: 7 de dezembro de 2026.">
   <link rel="canonical" href="https://eduardojigub.github.io/petManager/privacy/">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -17,7 +17,7 @@
     <div class="wrap">
       <p class="brand">Pet's Life</p>
       <h1>Política de Privacidade</h1>
-      <p class="meta">Data de vigência: 14 de novembro de 2026</p>
+      <p class="meta">Data de vigência: 7 de dezembro de 2026</p>
       <p class="langs"><a href="en.html" hreflang="en">English</a></p>
     </div>
   </header>
@@ -78,6 +78,16 @@
       <h3>Registro técnico da conta</h3>
       <p>O aplicativo pode gravar um documento técnico com o uid, só para marcar que os dados antigos da conta já foram associados a esse dono. Não é um perfil e não entra no PDF de exportação.</p>
 
+      <h3>Relatórios de falha</h3>
+      <p>Numa build de lançamento, o aplicativo envia relatórios de falha ao Firebase Crashlytics, da Google, para corrigir o que quebrou. O relatório inclui:</p>
+      <ul>
+        <li>O rastreamento da falha e o estado do aplicativo ligado a essa falha.</li>
+        <li>Modelo do aparelho, versão do sistema, versão do aplicativo e número do build.</li>
+        <li>Um marcador do ambiente da build: produção, staging ou desenvolvimento. O projeto Firebase é o mesmo para os dois ambientes, e esse marcador separa as falhas no painel.</li>
+        <li>O uid da conta, quando você está logado.</li>
+      </ul>
+      <p>O relatório não inclui e-mail, nome de exibição, nome do pet, anotações de saúde, despesas nem fotos. Não serve para publicidade nem para rastreamento entre aplicativos e sites. Uma build de desenvolvimento não envia esses relatórios.</p>
+
       <h3>O que fica só no aparelho</h3>
       <ul>
         <li>Qual pet está selecionado.</li>
@@ -97,7 +107,7 @@
         <li>Histórico de navegação ou de busca.</li>
         <li>Dados de saúde ou de condicionamento físico seus.</li>
         <li>Dados de pagamento.</li>
-        <li>Relatórios de falha, analytics ou anúncios. O aplicativo não inclui SDK de analytics, de falhas, de anúncios nem de rastreamento publicitário. A configuração do Firebase deste app está com analytics e anúncios desligados. No projeto iOS, a checagem de atualização do Expo está desligada.</li>
+        <li>Analytics de uso do produto ou anúncios. O aplicativo não inclui SDK de analytics de produto, de anúncios nem de rastreamento publicitário. A configuração do Firebase deste app está com analytics e anúncios desligados. Os relatórios de falha descritos acima não medem o uso das telas. No projeto iOS, a checagem de atualização do Expo está desligada.</li>
       </ul>
       <p>O projeto iOS declara textos de permissão de câmera e de microfone, e a configuração Android declara a permissão de gravação de áudio. O código do aplicativo não abre a câmera, não grava áudio e não pede essas permissões em tempo de execução. Elas não são usadas para coletar dados.</p>
 
@@ -108,6 +118,7 @@
         <li>Agendar no aparelho os lembretes que você ligou.</li>
         <li>Gerar no próprio aparelho um PDF com um resumo dos seus dados, quando você pede a exportação.</li>
         <li>Excluir a conta e os dados ligados a ela, quando você pede.</li>
+        <li>Entender e corrigir falhas do aplicativo.</li>
       </ul>
       <p>Não usamos esses dados para publicidade, para perfil de anúncio nem para venda a terceiros. Não há personalização publicitária nem medição de audiência no aplicativo.</p>
 
@@ -117,11 +128,12 @@
         <li>Perfis, saúde, agenda, despesas e o registro técnico: Cloud Firestore, da Google.</li>
         <li>Fotos enviadas por esta versão do aplicativo: Cloud Storage for Firebase, da Google, em uma pasta da sua conta.</li>
         <li>Preferências e lembretes: no aparelho.</li>
+        <li>Relatórios de falha: Firebase Crashlytics, da Google.</li>
       </ul>
       <p>Não operamos um servidor próprio além do Firebase. O que o aplicativo envia ao Firebase vai por HTTPS. Não há, no aplicativo, um prazo automático para apagar dados. Eles permanecem enquanto a conta existir e você não apagar o item, salvo a exclusão descrita abaixo.</p>
 
       <h2 id="terceiros">6. Terceiros</h2>
-      <p>O serviço que recebe a conta, os registros e as fotos é o <strong>Google Firebase</strong> (Authentication, Cloud Firestore e Cloud Storage), para hospedar o aplicativo. O Google trata esses dados para prestar esse serviço.</p>
+      <p>O serviço que recebe a conta, os registros e as fotos é o <strong>Google Firebase</strong> (Authentication, Cloud Firestore e Cloud Storage), para hospedar o aplicativo. Os relatórios de falha vão para o <strong>Firebase Crashlytics</strong>, também da Google. O Google trata esses dados para prestar esses serviços.</p>
       <p>As outras bibliotecas do aplicativo (navegação, fontes incluídas no aplicativo, ícones e gráficos na tela) não recebem a conta nem esses registros.</p>
       <p>Quando você exporta o PDF ou compartilha o link da loja, o sistema do aparelho abre a folha de compartilhamento. O destino é escolha sua. O Pet's Life não recebe a lista de destinos.</p>
 
@@ -147,6 +159,7 @@
       <p>A exclusão confirma a senha, apaga os documentos da conta que o aplicativo encontra (perfis, saúde, agenda, despesas e o registro técnico), apaga as fotos do Storage que ainda estão ligadas a esses documentos ou à foto do perfil, cancela os lembretes locais, limpa as preferências locais da conta e, por último, apaga o login. O idioma escolhido no aparelho permanece.</p>
       <p>Uma foto cujo registro já foi apagado antes pode não ser encontrada nesse processo, porque a exclusão remove os arquivos que ainda estão ligados aos dados da conta. Se a exclusão não terminar, a conta continua ativa para você tentar de novo.</p>
       <p>Se não conseguir pelo aplicativo, escreva para <a href="mailto:eduardobrunoit@gmail.com">eduardobrunoit@gmail.com</a> a partir do e-mail da conta e peça a exclusão. Usamos esse contato para localizar a conta e concluir o pedido.</p>
+      <p>Relatórios de falha já enviados permanecem no Firebase Crashlytics. A exclusão da conta não apaga esses relatórios. Eles não têm e-mail, nome nem conteúdo do pet. Depois da exclusão, o uid do relatório não aponta mais para uma conta ativa.</p>
 
       <h2 id="criancas">10. Crianças</h2>
       <p>O Pet's Life não é dirigido a crianças menores de 13 anos. Não coletamos intencionalmente dados de crianças. Se você é responsável por uma criança e acredita que ela criou uma conta, escreva para <a href="mailto:eduardobrunoit@gmail.com">eduardobrunoit@gmail.com</a> e peça a exclusão.</p>
@@ -156,6 +169,7 @@
 
       <h2 id="alteracoes">12. Alterações desta política</h2>
       <p>Podemos atualizar esta política. Quando isso acontecer, a data de vigência no topo desta página muda, e a versão nova permanece neste mesmo endereço. Se a mudança for relevante para dados já coletados, a alteração também fica indicada nesta página. O uso do aplicativo depois da publicação da nova versão vale para a versão então publicada.</p>
+      <p>Em 7 de dezembro de 2026 esta política passou a descrever os relatórios de falha. Versões do aplicativo anteriores a essa mudança não enviavam esses relatórios.</p>
 
       <h2 id="contato">13. Contato</h2>
       <p>Eduardo Sousa<br>
@@ -163,7 +177,7 @@
       Pet's Life</p>
 
       <footer>
-        <p>Pet's Life · Política de privacidade · Vigência em 14 de novembro de 2026 · <a href="en.html" hreflang="en">English version</a></p>
+        <p>Pet's Life · Política de privacidade · Vigência em 7 de dezembro de 2026 · <a href="en.html" hreflang="en">English version</a></p>
       </footer>
     </article>
   </main>

@@ -8,7 +8,7 @@
     This is not legal advice. The text describes what the Pet's Life code does.
   -->
   <title>Privacy Policy — Pet's Life</title>
-  <meta name="description" content="Privacy policy for the Pet's Life app. Effective date: November 14, 2026.">
+  <meta name="description" content="Privacy policy for the Pet's Life app. Effective date: December 7, 2026.">
   <link rel="canonical" href="https://eduardojigub.github.io/petManager/privacy/en.html">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -17,7 +17,7 @@
     <div class="wrap">
       <p class="brand">Pet's Life</p>
       <h1>Privacy Policy</h1>
-      <p class="meta">Effective date: November 14, 2026</p>
+      <p class="meta">Effective date: December 7, 2026</p>
       <p class="langs"><a href="index.html" hreflang="pt-BR">Português</a></p>
     </div>
   </header>
@@ -78,6 +78,16 @@
       <h3>Technical account record</h3>
       <p>The app may store a technical document with the uid, only to mark that older data for the account has been tied to that owner. It is not a profile and it is not included in the export PDF.</p>
 
+      <h3>Crash reports</h3>
+      <p>On a release build, the app sends crash reports to Google Firebase Crashlytics so crashes can be fixed. A report includes:</p>
+      <ul>
+        <li>The crash stack trace and the application state tied to that crash.</li>
+        <li>Device model, operating system version, app version, and build number.</li>
+        <li>A marker for the build environment: production, staging, or development. Staging and production share one Firebase project, and this marker separates the crashes in the dashboard.</li>
+        <li>The account uid, when you are signed in.</li>
+      </ul>
+      <p>The report does not include your email, display name, pet name, health notes, expenses, or photos. It is not used for advertising or for tracking across apps and websites. A development build does not send these reports.</p>
+
       <h3>What stays on the device only</h3>
       <ul>
         <li>Which pet is selected.</li>
@@ -97,7 +107,7 @@
         <li>Browsing or search history.</li>
         <li>Your health or fitness data.</li>
         <li>Payment data.</li>
-        <li>Crash reports, analytics, or ads. The app does not include an analytics SDK, a crash-reporting SDK, an ads SDK, or an advertising-tracking SDK. This app's Firebase configuration has analytics and ads turned off. In the iOS project, the Expo update check is turned off.</li>
+        <li>Product-usage analytics or ads. The app does not include a product-analytics SDK, an ads SDK, or an advertising-tracking SDK. This app's Firebase configuration has analytics and ads turned off. The crash reports described above do not measure how screens are used. In the iOS project, the Expo update check is turned off.</li>
       </ul>
       <p>The iOS project declares camera and microphone permission text, and the Android configuration declares the audio-recording permission. The app code does not open the camera, does not record audio, and does not request those permissions at runtime. They are not used to collect data.</p>
 
@@ -108,6 +118,7 @@
         <li>To schedule, on the device, the reminders you turned on.</li>
         <li>To build, on the device, a PDF summary of your data when you ask to export it.</li>
         <li>To delete the account and the data tied to it when you ask.</li>
+        <li>To understand and fix crashes in the app.</li>
       </ul>
       <p>We do not use this data for advertising, ad profiling, or sale to third parties. The app has no ad personalization and no audience measurement.</p>
 
@@ -117,11 +128,12 @@
         <li>Profiles, health records, schedule, expenses, and the technical record: Google Cloud Firestore.</li>
         <li>Photos uploaded by this version of the app: Google Cloud Storage for Firebase, in a folder for your account.</li>
         <li>Preferences and reminders: on the device.</li>
+        <li>Crash reports: Google Firebase Crashlytics.</li>
       </ul>
       <p>We do not run a separate server besides Firebase. What the app sends to Firebase goes over HTTPS. The app has no automatic deadline that deletes data. It stays while the account exists and you have not deleted the item, except for the deletion described below.</p>
 
       <h2 id="third-parties">6. Third parties</h2>
-      <p>The service that receives the account, the records, and the photos is <strong>Google Firebase</strong> (Authentication, Cloud Firestore, and Cloud Storage), to host the app. Google processes that data to provide that service.</p>
+      <p>The service that receives the account, the records, and the photos is <strong>Google Firebase</strong> (Authentication, Cloud Firestore, and Cloud Storage), to host the app. Crash reports go to <strong>Firebase Crashlytics</strong>, also from Google. Google processes that data to provide those services.</p>
       <p>The app's other libraries (navigation, fonts bundled in the app, icons, and on-screen charts) do not receive the account or those records.</p>
       <p>When you export the PDF or share the store link, the device opens the system share sheet. The destination is your choice. Pet's Life does not receive the list of destinations.</p>
 
@@ -147,6 +159,7 @@
       <p>Deletion confirms the password, deletes the account documents the app can find (profiles, health, schedule, expenses, and the technical record), deletes Storage photos still linked to those documents or to the profile photo, cancels local reminders, clears the account's local preferences, and then deletes the login. The language chosen on the device stays.</p>
       <p>A photo whose record was already deleted may not be found by that process, because deletion removes files that are still linked to the account's data. If deletion cannot finish, the account stays active so you can try again.</p>
       <p>If you cannot do it in the app, email <a href="mailto:eduardobrunoit@gmail.com">eduardobrunoit@gmail.com</a> from the account email and ask for deletion. We use that contact to find the account and complete the request.</p>
+      <p>Crash reports that were already sent stay in Firebase Crashlytics. Deleting the account does not delete those reports. They do not contain an email, a name, or pet content. After deletion, the uid on a report no longer points at an active account.</p>
 
       <h2 id="children">10. Children</h2>
       <p>Pet's Life is not directed to children under 13. We do not knowingly collect personal information from children. If you are a parent or guardian and you believe a child created an account, email <a href="mailto:eduardobrunoit@gmail.com">eduardobrunoit@gmail.com</a> and ask for deletion.</p>
@@ -156,6 +169,7 @@
 
       <h2 id="changes">12. Changes to this policy</h2>
       <p>We may update this policy. When we do, the effective date at the top of this page changes, and the new version stays at this same address. If a change matters for data already collected, the change will also be noted on this page. Use of the app after the new version is published applies to the version then published.</p>
+      <p>On December 7, 2026, this policy started describing crash reports. Earlier versions of the app did not send those reports.</p>
 
       <h2 id="contact">13. Contact</h2>
       <p>Eduardo Sousa<br>
@@ -163,7 +177,7 @@
       Pet's Life</p>
 
       <footer>
-        <p>Pet's Life · Privacy Policy · Effective November 14, 2026 · <a href="index.html" hreflang="pt-BR">Versão em português</a></p>
+        <p>Pet's Life · Privacy Policy · Effective December 7, 2026 · <a href="index.html" hreflang="pt-BR">Versão em português</a></p>
       </footer>
     </article>
   </main>

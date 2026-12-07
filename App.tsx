@@ -34,7 +34,11 @@ import AddExpenseScreen from './src/screens/AddExpenseScreen';
 import CustomBackButton from './src/components/CustomBackButton';
 import TranslatedHeaderTitle from './src/components/TranslatedHeaderTitle';
 import { ensureUserIdBackfill } from './src/firebase/userIdBackfill';
+import { configureCrashReporting, syncCrashlyticsUser } from './src/firebase/crashReporting';
 import { restoreRemindersIfPermitted } from './src/utils/rescheduleReminders';
+import CrashlyticsErrorBoundary from './src/components/CrashlyticsErrorBoundary';
+
+configureCrashReporting();
 
 // Keep the splash screen visible while we fetch resources
 SplashScreen.preventAutoHideAsync();
@@ -70,6 +74,7 @@ export default function App() {
   });
 
   const handleAuthStateChanged = (user: FirebaseAuthTypes.User | null) => {
+    syncCrashlyticsUser(user?.uid ?? null);
     setUser(user);
     if (initializing) setInitializing(false);
   };
@@ -183,6 +188,7 @@ export default function App() {
     <KeyboardProvider statusBarTranslucent navigationBarTranslucent preserveEdgeToEdge>
     <StatusBar style={splashOverlayVisible ? 'light' : 'dark'} />
     <LanguageProvider>
+    <CrashlyticsErrorBoundary>
     <DogProfileProvider>
       <NavigationContainer>
         <View style={styles.root}>
@@ -256,6 +262,7 @@ export default function App() {
         />
       )}
     </DogProfileProvider>
+    </CrashlyticsErrorBoundary>
     </LanguageProvider>
     </KeyboardProvider>
     </SafeAreaProvider>
